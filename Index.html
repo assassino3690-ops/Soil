@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07110f">
+  <title>Soil Degradation — Member 02</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #07110f;
+      --panel: #0e1f1b;
+      --panel-2: #142c24;
+      --ink: #f1f7f2;
+      --muted: #97aca3;
+      --green: #40de9a;
+      --teal: #33bec1;
+      --gold: #f4c460;
+      --coral: #ff7163;
+      --line: rgba(241,247,242,.11);
+      --ease: cubic-bezier(.16,1,.3,1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+    }
+
+    body {
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(64,222,154,.10), transparent 30%),
+        radial-gradient(circle at 10% 90%, rgba(51,190,193,.07), transparent 32%);
+    }
+
+    .grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 30;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px clamp(24px, 4.5vw, 72px);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font: 700 11px/1 "Manrope", sans-serif;
+      letter-spacing: .16em;
+    }
+
+    .brand-mark {
+      width: 25px;
+      height: 25px;
+      border: 1px solid rgba(64,222,154,.5);
+      border-radius: 50%;
+      background: conic-gradient(from 30deg, var(--green), var(--teal), transparent 70%);
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: var(--bg);
+    }
+
+    .context {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .counter {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-family: "Manrope", sans-serif;
+    }
+
+    .counter strong { font-size: 18px; }
+    .counter span { color: var(--muted); font-size: 11px; }
+
+    .slide {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      align-items: center;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 88px clamp(24px, 5.5vw, 88px) 100px;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.018);
+      transition: opacity .55s ease, transform .7s var(--ease), visibility .55s;
+    }
+
+    .slide::-webkit-scrollbar { display: none; }
+
+    .slide.active {
+      z-index: 2;
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    .wrap {
+      width: min(1220px, 100%);
+      margin: auto;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+
+    .slide.active .reveal {
+      animation: enter .8s var(--ease) forwards;
+      animation-delay: calc(130ms + var(--i, 0) * 85ms);
+    }
+
+    @keyframes enter {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 30px;
+      height: 2px;
+      background: currentColor;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1, h2, h3 {
+      font-family: "Manrope", sans-serif;
+    }
+
+    h1 {
+      max-width: 850px;
+      font-size: clamp(58px, 8vw, 116px);
+      font-weight: 800;
+      line-height: .87;
+      letter-spacing: -.065em;
+    }
+
+    h1 .line { display: block; }
+    h1 .accent { color: var(--green); }
+
+    h2 {
+      font-size: clamp(34px, 4.4vw, 62px);
+      line-height: 1;
+      letter-spacing: -.045em;
+    }
+
+    .section-head { margin-bottom: clamp(24px, 4vh, 42px); }
+
+    .section-head p {
+      max-width: 740px;
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: clamp(13px, 1.25vw, 17px);
+      line-height: 1.6;
+    }
+
+    .cover {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr);
+      align-items: center;
+      gap: clamp(35px, 6vw, 90px);
+    }
+
+    .cover-copy > p {
+      max-width: 610px;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: clamp(15px, 1.5vw, 20px);
+      line-height: 1.55;
+    }
+
+    .definition {
+      max-width: 650px;
+      margin-top: 30px;
+      padding: 20px 22px;
+      border-left: 3px solid var(--green);
+      background: linear-gradient(90deg, rgba(64,222,154,.08), transparent);
+    }
+
+    .definition small {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+
+    .definition p {
+      font-size: clamp(14px, 1.35vw, 18px);
+      line-height: 1.55;
+    }
+
+    .visual {
+      display: grid;
+      place-items: center;
+      min-height: 390px;
+      position: relative;
+    }
+
+    .visual::before,
+    .visual::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(64,222,154,.17);
+      border-radius: 50%;
+      animation: breathe 5s ease-in-out infinite;
+    }
+
+    .visual::before { width: 360px; height: 360px; }
+    .visual::after { width: 430px; height: 430px; animation-delay: -2s; }
+
+    @keyframes breathe {
+      50% { transform: scale(1.045); opacity: .45; }
+    }
+
+    .donut {
+      width: min(310px, 72vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: var(--green);
+      box-shadow: 0 0 80px rgba(64,222,154,.13);
+    }
+
+    .donut svg {
+      position: absolute;
+      inset: -13px;
+      width: calc(100% + 26px);
+      height: calc(100% + 26px);
+      transform: rotate(-90deg);
+    }
+
+    .donut circle {
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .donut .track { stroke: rgba(64,222,154,.16); }
+
+    .donut .progress-ring {
+      stroke: var(--green);
+      stroke-dasharray: 528;
+      stroke-dashoffset: 528;
+    }
+
+    .slide.active .progress-ring {
+      animation: ring 1.5s .45s var(--ease) forwards;
+    }
+
+    @keyframes ring {
+      to { stroke-dashoffset: 354; }
+    }
+
+    .donut-content {
+      color: var(--bg);
+      text-align: center;
+      padding: 38px;
+    }
+
+    .donut-content strong {
+      display: block;
+      font: 800 clamp(58px, 6.5vw, 86px)/1 "Manrope", sans-serif;
+      letter-spacing: -.07em;
+    }
+
+    .donut-content span {
+      display: block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 25px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 100px;
+      color: var(--muted);
+      background: rgba(255,255,255,.02);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .definition-banner {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 22px;
+      padding: 20px 24px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(20,44,36,.66);
+    }
+
+    .definition-banner small {
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .15em;
+    }
+
+    .definition-banner p {
+      font-size: clamp(14px, 1.3vw, 18px);
+      line-height: 1.5;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: .9fr 34px 1.15fr 34px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .flow-column {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(14,31,27,.86);
+    }
+
+    .flow-column h3 {
+      margin-bottom: 16px;
+      color: var(--teal);
+      font-size: 10px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .flow-column:nth-child(3) h3 { color: var(--green); }
+    .flow-column:nth-child(5) h3 { color: var(--gold); }
+
+    .node {
+      margin-top: 9px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      font-size: clamp(11px, 1vw, 14px);
+      line-height: 1.4;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      font-size: 25px;
+    }
+
+    .formula {
+      margin-top: 18px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      color: var(--green);
+      background: rgba(64,222,154,.07);
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
+
+    .types {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .type-card {
+      min-height: 330px;
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(20,44,36,.95), rgba(14,31,27,.9));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .type-card::after {
+      content: attr(data-number);
+      position: absolute;
+      right: 14px;
+      top: 4px;
+      color: rgba(255,255,255,.035);
+      font: 800 100px/1 "Manrope", sans-serif;
+    }
+
+    .type-card .line {
+      width: 64px;
+      height: 4px;
+      margin-bottom: 26px;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+
+    .type-card small {
+      color: var(--accent);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+
+    .type-card h3 {
+      margin-top: 8px;
+      font-size: clamp(24px, 2.3vw, 34px);
+      letter-spacing: -.035em;
+    }
+
+    .type-card > p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .type-card ul {
+      list-style: none;
+      margin: 26px 0 0;
+      padding: 20px 0 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .type-card li {
+      margin-top: 13px;
+      padding-left: 17px;
+      position: relative;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .type-card li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .55em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .interaction {
+      margin-top: 18px;
+      padding: 18px 22px;
+      border: 1px solid rgba(255,113,99,.22);
+      border-radius: 14px;
+      background: rgba(255,113,99,.06);
+      font-size: clamp(12px, 1.15vw, 15px);
+      line-height: 1.5;
+    }
+
+    .interaction strong { color: var(--coral); }
+
+    .effects {
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+      gap: 18px;
+    }
+
+    .metric-card,
+    .impact-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(14,31,27,.9);
+      padding: 25px;
+    }
+
+    .metric-card {
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .label {
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .big-number {
+      margin-top: 22px;
+      font: 800 clamp(58px, 6.4vw, 88px)/1 "Manrope", sans-serif;
+      letter-spacing: -.07em;
+    }
+
+    .metric-card > p {
+      max-width: 390px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .bars { margin-top: auto; padding-top: 28px; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .bar-track {
+      height: 9px;
+      border-radius: 20px;
+      background: var(--panel-2);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+    }
+
+    .bar-fill.formation { background: var(--teal); }
+
+    .slide.active .bar-fill.formation {
+      animation: growFormation 1s .7s var(--ease) forwards;
+    }
+
+    .slide.active .bar-fill.agriculture {
+      animation: growAgriculture 1.2s .85s var(--ease) forwards;
+    }
+
+    @keyframes growFormation { to { width: 18%; } }
+    @keyframes growAgriculture { to { width: 92%; } }
+
+    .schematic {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .impact-stack {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .impact-card { position: relative; overflow: hidden; }
+
+    .impact-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--accent);
+    }
+
+    .impact-card h3 {
+      color: var(--accent);
+      font-size: 20px;
+    }
+
+    .impact-card ul {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      list-style: none;
+      margin: 20px 0 0;
+      padding: 0;
+    }
+
+    .impact-card li {
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .impact-card li span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font: 700 10px "Manrope", sans-serif;
+    }
+
+    .response {
+      margin-top: 18px;
+      padding: 15px 20px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      color: var(--green);
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .source {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .hud {
+      position: fixed;
+      z-index: 40;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 100px;
+      background: rgba(7,17,15,.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .hud button {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 100px;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+      transition: background .2s, color .2s, transform .2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hud button:hover {
+      color: var(--bg);
+      background: var(--green);
+    }
+
+    .hud button:active { transform: scale(.94); }
+
+    .hud .next {
+      color: var(--bg);
+      background: var(--green);
+      font-weight: 700;
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      padding: 0 5px;
+    }
+
+    .dot {
+      width: 6px !important;
+      min-width: 6px !important;
+      height: 6px !important;
+      padding: 0 !important;
+      background: rgba(255,255,255,.22) !important;
+      transition: width .3s, background .3s !important;
+    }
+
+    .dot.active {
+      width: 23px !important;
+      background: var(--green) !important;
+    }
+
+    .utility {
+      position: fixed;
+      z-index: 40;
+      right: clamp(24px, 4.5vw, 72px);
+      bottom: max(29px, calc(env(safe-area-inset-bottom) + 9px));
+      display: flex;
+      gap: 8px;
+    }
+
+    .utility button {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 100px;
+      color: var(--muted);
+      background: rgba(7,17,15,.65);
+      font-size: 9px;
+      cursor: pointer;
+    }
+
+    .progress {
+      position: fixed;
+      z-index: 50;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,.05);
+    }
+
+    .progress span {
+      display: block;
+      width: 25%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--teal));
+      transition: width .6s var(--ease);
+    }
+
+    @media (max-width: 800px) {
+      .context, .utility { display: none; }
+
+      .slide {
+        align-items: start;
+        padding: 86px 22px 105px;
+      }
+
+      .cover, .effects {
+        grid-template-columns: 1fr;
+      }
+
+      .visual { min-height: 310px; }
+      .visual::before { width: 280px; height: 280px; }
+      .visual::after { width: 330px; height: 330px; }
+      .donut { width: 240px; }
+
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        min-height: 24px;
+        transform: rotate(90deg);
+      }
+
+      .types { grid-template-columns: 1fr; }
+      .type-card { min-height: 0; }
+
+      .definition-banner {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .impact-card ul { grid-template-columns: 1fr; }
+      .metric-card { min-height: 330px; }
+    }
+
+    @media (max-height: 690px) and (min-width: 801px) {
+      .slide { padding-top: 76px; padding-bottom: 82px; }
+      .cover .visual { min-height: 320px; }
+      .donut { width: 250px; }
+      .type-card { min-height: 290px; padding: 20px; }
+      .type-card ul { margin-top: 18px; padding-top: 14px; }
+      .type-card li { margin-top: 9px; }
+      .metric-card { min-height: 310px; }
+      .section-head { margin-bottom: 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="ambient"></div>
+  <div class="grid"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      SOIL / SYSTEMS
+    </div>
+    <div class="context">Member 02 · Soil Degradation</div>
+    <div class="counter">
+      <strong id="current">01</strong><span>/ 04</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- SLIDE 1 -->
+    <section class="slide active" aria-label="Slide 1: Soil Degradation">
+      <div class="wrap cover">
+        <div class="cover-copy">
+          <div class="eyebrow reveal" style="--i:0">A four-part visual briefing</div>
+
+          <h1 class="reveal" style="--i:1">
+            <span class="line">SOIL</span>
+            <span class="line accent">DEGRADATION</span>
+          </h1>
+
+          <p class="reveal" style="--i:2">
+            A living system. A finite resource. When soil loses function,
+            food, water and climate security follow.
+          </p>
+
+          <div class="definition reveal" style="--i:3">
+            <small>WORKING DEFINITION</small>
+            <p>
+              A persistent decline in soil quality and its capacity to produce
+              food, regulate water and support ecosystems.
+            </p>
+          </div>
+
+          <div class="chips reveal" style="--i:4">
+            <span class="chip">Erosion</span>
+            <span class="chip">Carbon loss</span>
+            <span class="chip">Salinization</span>
+            <span class="chip">Compaction</span>
+          </div>
+        </div>
+
+        <div class="visual reveal" style="--i:3">
+          <div class="donut">
+            <svg viewBox="0 0 180 180" aria-hidden="true">
+              <circle class="track" cx="90" cy="90" r="84"></circle>
+              <circle class="progress-ring" cx="90" cy="90" r="84"></circle>
+            </svg>
+            <div class="donut-content">
+              <strong id="soilCount">0%</strong>
+              <span>of global soils are moderately<br>to highly degraded</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="source reveal" style="--i:5">
+        Sources: Lal (2001); Amundson et al. (2015), <i>Science</i>;
+        Kopittke et al. (2019), <i>Environment International</i>.
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" aria-label="Slide 2: Meaning and Causes">
+      <div class="wrap">
+        <header class="section-head">
+          <div class="eyebrow reveal" style="--i:0">01 · Meaning + causes</div>
+          <h2 class="reveal" style="--i:1">Degradation is a system,<br>not a single event.</h2>
+          <p class="reveal" style="--i:2">
+            Natural susceptibility becomes accelerated degradation when land-use
+            pressure exceeds the soil’s capacity to recover.
+          </p>
+        </header>
+
+        <div class="definition-banner reveal" style="--i:3">
+          <small>THE CORE IDEA</small>
+          <p>
+            A human-accelerated decline in soil quality, productive capacity
+            and ecosystem function.
+          </p>
+        </div>
+
+        <div class="flow">
+          <div class="flow-column reveal" style="--i:4">
+            <h3>Underlying drivers</h3>
+            <div class="node">Food + material demand</div>
+            <div class="node">Poverty + insecure tenure</div>
+            <div class="node">Policy + management gaps</div>
+          </div>
+
+          <div class="arrow reveal" style="--i:5">→</div>
+
+          <div class="flow-column reveal" style="--i:5">
+            <h3>Land-use pressures</h3>
+            <div class="node">Deforestation + cropland expansion</div>
+            <div class="node">Overgrazing</div>
+            <div class="node">Intensive tillage + monoculture</div>
+            <div class="node">Poor irrigation + drainage</div>
+          </div>
+
+          <div class="arrow reveal" style="--i:6">→</div>
+
+          <div class="flow-column reveal" style="--i:6">
+            <h3>Soil response</h3>
+            <div class="node">Erosion</div>
+            <div class="node">Compaction + sealing</div>
+            <div class="node">SOC + nutrient loss</div>
+            <div class="node">Salinization + acidification</div>
+          </div>
+        </div>
+
+        <div class="formula reveal" style="--i:7">
+          NATURAL SUSCEPTIBILITY + HUMAN PRESSURE = ACCELERATED DEGRADATION
+        </div>
+
+        <div class="source reveal" style="--i:8">
+          Sources: Lal (2001), <i>Land Degradation &amp; Development</i>;
+          Borrelli et al. (2017), <i>Nature Communications</i>;
+          Kopittke et al. (2019), <i>Environment International</i>.
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" aria-label="Slide 3: Types of Soil Degradation">
+      <div class="wrap">
+        <header class="section-head">
+          <div class="eyebrow reveal" style="--i:0">02 · Types</div>
+          <h2 class="reveal" style="--i:1">Three forms.<br>One connected soil system.</h2>
+          <p class="reveal" style="--i:2">
+            Physical, chemical and biological processes are distinct—but they
+            reinforce one another.
+          </p>
+        </header>
+
+        <div class="types">
+          <article class="type-card reveal" data-number="01"
+                   style="--i:3; --accent: var(--green)">
+            <div class="line"></div>
+            <small>01 · STRUCTURE + MOVEMENT</small>
+            <h3>Physical</h3>
+            <p>Loss of structure, pore space and soil material.</p>
+            <ul>
+              <li>Water + wind erosion</li>
+              <li>Subsoil compaction</li>
+              <li>Crusting + sealing</li>
+              <li>Waterlogging</li>
+            </ul>
+          </article>
+
+          <article class="type-card reveal" data-number="02"
+                   style="--i:4; --accent: var(--teal)">
+            <div class="line"></div>
+            <small>02 · COMPOSITION + REACTIONS</small>
+            <h3>Chemical</h3>
+            <p>Changes that restrict roots and alter nutrient availability.</p>
+            <ul>
+              <li>Salinization</li>
+              <li>Acidification</li>
+              <li>Nutrient depletion</li>
+              <li>Contamination</li>
+            </ul>
+          </article>
+
+          <article class="type-card reveal" data-number="03"
+                   style="--i:5; --accent: var(--gold)">
+            <div class="line"></div>
+            <small>03 · LIVING SOIL + ORGANIC MATTER</small>
+            <h3>Biological</h3>
+            <p>Decline in the organisms and carbon that drive soil function.</p>
+            <ul>
+              <li>SOM / SOC decline</li>
+              <li>Microbial + faunal loss</li>
+              <li>Weaker nutrient cycling</li>
+              <li>Loss of disease suppression</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="interaction reveal" style="--i:6">
+          <strong>TYPES INTERACT →</strong>
+          Acidification → microbiome shift → weaker Fusarium suppression →
+          more root rot <i>(Li et al., 2023)</i>.
+        </div>
+
+        <div class="source reveal" style="--i:7">
+          Sources: Prăvălie (2021), <i>Earth-Science Reviews</i>;
+          Gregory et al. (2015); Keller &amp; Or (2022), <i>PNAS</i>;
+          Hassani et al. (2021), <i>Nature Communications</i>;
+          Goulding (2016); Li et al. (2023), <i>Nature Communications</i>.
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" aria-label="Slide 4: Effects on Agriculture and Environment">
+      <div class="wrap">
+        <header class="section-head">
+          <div class="eyebrow reveal" style="--i:0">03 · Effects</div>
+          <h2 class="reveal" style="--i:1">Soil loss becomes<br>a food + climate problem.</h2>
+        </header>
+
+        <div class="effects">
+          <article class="metric-card reveal" style="--i:2">
+            <span class="label">Erosion vs renewal</span>
+            <div class="big-number">10–100×</div>
+            <p>
+              Faster erosion under conventional plough agriculture than natural
+              soil formation in Montgomery’s global synthesis.
+            </p>
+
+            <div class="bars">
+              <div class="bar-row">
+                <span>Soil formation</span>
+                <div class="bar-track">
+                  <div class="bar-fill formation"></div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <span>Plough agriculture</span>
+                <div class="bar-track">
+                  <div class="bar-fill agriculture"></div>
+                </div>
+              </div>
+            </div>
+            <div class="schematic">Schematic comparison · not drawn to scale</div>
+          </article>
+
+          <div class="impact-stack">
+            <article class="impact-card reveal"
+                     style="--i:3; --accent: var(--green)">
+              <h3>Agriculture</h3>
+              <ul>
+                <li><span>01</span>Topsoil + soil organic carbon loss</li>
+                <li><span>02</span>Lower water storage + nutrient retention</li>
+                <li><span>03</span>Yield instability + higher input costs</li>
+              </ul>
+            </article>
+
+            <article class="impact-card reveal"
+                     style="--i:4; --accent: var(--teal)">
+              <h3>Environment</h3>
+              <ul>
+                <li><span>01</span>Sediment + nutrient runoff</li>
+                <li><span>02</span>Carbon loss + eutrophication risk</li>
+                <li><span>03</span>Biodiversity + function decline</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div class="response reveal" style="--i:5">
+          RESPONSE · PREVENT EROSION &nbsp;|&nbsp; REBUILD SOIL CARBON
+          &nbsp;|&nbsp; MATCH LAND USE TO SOIL CAPABILITY
+        </div>
+
+        <div class="source reveal" style="--i:6">
+          Sources: Montgomery (2007), <i>PNAS</i>;
+          Pimentel et al. (1995), <i>Science</i>;
+          Borrelli et al. (2020), <i>PNAS</i>;
+          Lal (2004), <i>Science</i>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="hud" aria-label="Presentation controls">
+    <button id="prev" aria-label="Previous slide">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="next" id="next" aria-label="Next slide">Next →</button>
+  </nav>
+
+  <div class="utility">
+    <button id="auto">Auto · Off</button>
+    <button id="fullscreen">Fullscreen</button>
+  </div>
+
+  <div class="progress"><span id="progressBar"></span></div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const dotsContainer = document.getElementById("dots");
+    const currentLabel = document.getElementById("current");
+    const progressBar = document.getElementById("progressBar");
+    const autoButton = document.getElementById("auto");
+
+    let index = 0;
+    let timer = null;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.className = "dot";
+      dot.setAttribute("aria-label", `Go to slide ${i + 1}`);
+      dot.addEventListener("click", () => showSlide(i));
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = [...document.querySelectorAll(".dot")];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function animateSoilCount() {
+      const element = document.getElementById("soilCount");
+
+      if (reducedMotion) {
+        element.textContent = "33%";
+        return;
+      }
+
+      const start = performance.now();
+      const duration = 1250;
+
+      function update(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        element.textContent = Math.round(33 * eased) + "%";
+        if (progress < 1) requestAnimationFrame(update);
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    function showSlide(nextIndex) {
+      index = (nextIndex + slides.length) % slides.length;
+
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle("active", active);
+        slide.setAttribute("aria-hidden", String(!active));
+      });
+
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === index);
+      });
+
+      currentLabel.textContent = String(index + 1).padStart(2, "0");
+      progressBar.style.width = `${((index + 1) / slides.length) * 100}%`;
+      history.replaceState(null, "", `#${index + 1}`);
+
+      if (index === 0) animateSoilCount();
+    }
+
+    function nextSlide() { showSlide(index + 1); }
+    function previousSlide() { showSlide(index - 1); }
+
+    document.getElementById("next").addEventListener("click", nextSlide);
+    document.getElementById("prev").addEventListener("click", previousSlide);
+
+    function stopAuto() {
+      clearInterval(timer);
+      timer = null;
+      autoButton.textContent = "Auto · Off";
+    }
+
+    autoButton.addEventListener("click", () => {
+      if (timer) {
+        stopAuto();
+      } else {
+        timer = setInterval(nextSlide, 8000);
+        autoButton.textContent = "Auto · On";
+      }
+    });
+
+    document.getElementById("fullscreen").addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (_) {}
+    });
+
+    document.addEventListener("keydown", event => {
+      if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(event.key)) {
+        event.preventDefault();
+        nextSlide();
+      }
+
+      if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        previousSlide();
+      }
+
+      if (event.key === "Home") showSlide(0);
+      if (event.key === "End") showSlide(slides.length - 1);
+      if (event.key.toLowerCase() === "f") {
+        document.getElementById("fullscreen").click();
+      }
+    });
+
+    document.addEventListener("touchstart", event => {
+      touchStartX = event.changedTouches[0].clientX;
+      touchStartY = event.changedTouches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener("touchend", event => {
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        dx < 0 ? nextSlide() : previousSlide();
+      }
+    }, { passive: true });
+
+    const requested = parseInt(location.hash.replace("#", ""), 10);
+    showSlide(Number.isInteger(requested) && requested >= 1 && requested <= 4
+      ? requested - 1
+      : 0);
+  </script>
+</body>
+</html>
